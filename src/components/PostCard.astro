@@ -1,0 +1,79 @@
+---
+import { badgeVariants } from '@/components/ui/badge'
+import {
+  Card,
+  CardContent,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card'
+import {
+  formatPostDate,
+  getPostHref,
+  getTagHref,
+  slugify,
+  type Post,
+} from '@/lib/posts'
+
+interface Props {
+  post: Post
+}
+
+const { post } = Astro.props
+const href = getPostHref(post)
+const { cover, date, description, tags, title } = post.data
+// Only tags that yield a real route are linked — see getTagsWithCounts.
+const linkedTags = tags.filter(tag => slugify(tag) !== '')
+---
+
+<Card
+  className="group flex h-full flex-col overflow-hidden transition-colors hover:border-foreground/30"
+>
+  {
+    cover && (
+      <a href={href} class="block overflow-hidden border-b bg-muted">
+        <img
+          src={cover.image}
+          alt={cover.alt}
+          class="aspect-[16/9] w-full object-cover transition duration-300 group-hover:scale-[1.02]"
+          loading="lazy"
+        />
+      </a>
+    )
+  }
+  <div class="flex flex-1 flex-col">
+    <CardHeader>
+      <p class="type-caption">
+        <time datetime={date.toISOString()}>{formatPostDate(date)}</time>
+      </p>
+      <CardTitle className="text-xl leading-snug">
+        <a
+          href={href}
+          class="rounded-sm outline-none transition-colors hover:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+        >
+          {title}
+        </a>
+      </CardTitle>
+    </CardHeader>
+    <CardContent className="flex-1">
+      <p class="type-body text-muted-foreground">
+        {description}
+      </p>
+    </CardContent>
+    {
+      linkedTags.length > 0 && (
+        <CardFooter className="flex-wrap gap-2" aria-label="Tags">
+          {linkedTags.map(tag => (
+            <a
+              href={getTagHref(tag)}
+              aria-label={`Posts tagged ${tag}`}
+              class={`${badgeVariants({ variant: 'secondary' })} outline-none hover:bg-secondary/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2`}
+            >
+              {tag}
+            </a>
+          ))}
+        </CardFooter>
+      )
+    }
+  </div>
+</Card>

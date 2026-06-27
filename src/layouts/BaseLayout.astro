@@ -1,0 +1,73 @@
+---
+import '@/styles/global.css'
+import BaseHead from '@/components/BaseHead.astro'
+import CookieConsentBanner from '@/components/CookieConsentBanner.astro'
+import Footer from '@/components/layout/Footer.astro'
+import Header from '@/components/layout/Header.astro'
+import { gtmId } from '@/lib/gtm'
+import { themeInitScript } from '@/scripts/theme-init'
+import type { SchemaObject } from '@/lib/seo'
+
+interface Props {
+  title?: string
+  description?: string
+  canonicalURL?: string | URL
+  image?: string | URL
+  ogType?: 'website' | 'article'
+  keywords?: string[]
+  jsonLd?: SchemaObject[]
+}
+
+const {
+  title = 'VibeXP Blog',
+  description = 'Product updates, engineering notes, and prompt-engineering insights from the VibeXP team.',
+  canonicalURL,
+  image,
+  ogType,
+  keywords,
+  jsonLd,
+} = Astro.props
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <script is:inline set:html={themeInitScript} />
+    <BaseHead
+      title={title}
+      description={description}
+      canonicalURL={canonicalURL}
+      image={image}
+      ogType={ogType}
+      keywords={keywords}
+      jsonLd={jsonLd}
+    />
+    <slot name="head" />
+  </head>
+  <body class="min-h-screen bg-background text-foreground antialiased">
+    {
+      gtmId && (
+        <noscript>
+          <iframe
+            src={`https://www.googletagmanager.com/ns.html?id=${gtmId}`}
+            height="0"
+            width="0"
+            style="display:none;visibility:hidden"
+          />
+        </noscript>
+      )
+    }
+    <a
+      href="#main"
+      class="sr-only z-[60] rounded-md bg-background px-4 py-2 text-sm font-medium text-foreground shadow focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:outline-none focus:ring-2 focus:ring-ring"
+    >
+      Skip to content
+    </a>
+    <Header />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer />
+    <CookieConsentBanner />
+  </body>
+</html>

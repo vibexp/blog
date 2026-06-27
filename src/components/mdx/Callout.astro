@@ -1,0 +1,39 @@
+---
+import { Info, Lightbulb, OctagonAlert, TriangleAlert } from 'lucide-react'
+
+type CalloutType = 'note' | 'tip' | 'warning' | 'danger'
+
+interface Props {
+  type?: CalloutType
+  title?: string
+}
+
+const { type = 'note', title } = Astro.props
+
+const ICONS = {
+  note: Info,
+  tip: Lightbulb,
+  warning: TriangleAlert,
+  danger: OctagonAlert,
+} as const
+
+const DEFAULT_TITLES = {
+  note: 'Note',
+  tip: 'Tip',
+  warning: 'Warning',
+  danger: 'Danger',
+} as const
+
+const Icon = ICONS[type]
+const heading = title ?? DEFAULT_TITLES[type]
+---
+
+<aside class={`callout callout--${type}`} role="note">
+  <p class="callout__title">
+    <Icon className="callout__icon" aria-hidden="true" />
+    <span>{heading}</span>
+  </p>
+  <div class="callout__body">
+    <slot />
+  </div>
+</aside>

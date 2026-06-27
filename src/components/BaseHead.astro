@@ -1,0 +1,139 @@
+---
+import { siteConfig } from '@/lib/site'
+import { gtmId } from '@/lib/gtm'
+import JsonLd from '@/components/seo/JsonLd.astro'
+import {
+  SITE,
+  buildOrganizationOrPerson,
+  resolveOgImage,
+  type SchemaObject,
+} from '@/lib/seo'
+
+interface Props {
+  title?: string
+  description?: string
+  canonicalURL?: string | URL
+  /** Post `cover` image path; falls back to the branded site OG image. */
+  image?: string | URL
+  /** OpenGraph object type — `website` for listings, `article` for posts. */
+  ogType?: 'website' | 'article'
+  keywords?: string[]
+  /**
+   * Page-specific schema.org nodes (e.g. `BlogPosting`, `BreadcrumbList`). The
+   * site-wide publisher node is always prepended, and everything is emitted as
+   * one `@graph` so each page carries a single JSON-LD block.
+   */
+  jsonLd?: SchemaObject[]
+}
+
+const {
+  title = siteConfig.title,
+  description = siteConfig.description,
+  canonicalURL,
+  image,
+  ogType = 'website',
+  keywords,
+  jsonLd = [],
+} = Astro.props
+
+const site = Astro.site ?? new URL(Astro.url.origin)
+const canonical = canonicalURL
+  ? new URL(canonicalURL, site)
+  : new URL(Astro.url.pathname, site)
+const imageURL = resolveOgImage(site, image ? String(image) : undefined)
+const rssURL = new URL('/rss.xml', site)
+
+const graph: SchemaObject[] = [
+  buildOrganizationOrPerson(undefined, site),
+  ...jsonLd,
+]
+
+// Consent Mode v2 default-deny bootstrap — MUST run before the GTM loader so
+// every signal starts denied (GDPR), upgrading to granted only if a prior
+// decision exists. Ported verbatim from website/docs-site.
+const consentBootstrap = `window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('consent', 'default', {
+  'ad_storage': 'denied',
+  'ad_user_data': 'denied',
+  'ad_personalization': 'denied',
+  'analytics_storage': 'denied',
+  'wait_for_update': 500
+});
+try {
+  var consentStr = localStorage.getItem('cookieConsent');
+  if (consentStr) {
+    var consentData = JSON.parse(consentStr);
+    if (consentData.status === 'granted') {
+      setTimeout(function() {
+        gtag('consent', 'update', { 'ad_storage':'granted','ad_user_data':'granted','ad_personalization':'granted','analytics_storage':'granted' });
+      }, 0);
+    }
+  }
+} catch (e) {}`
+
+const gtmScript = gtmId
+  ? `(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer',${JSON.stringify(gtmId)});`
+  : undefined
+---
+
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="generator" content={Astro.generator} />
+<title>{title}</title>
+<meta name="description" content={description} />
+{
+  keywords && keywords.length > 0 && (
+    <meta name="keywords" content={keywords.join(', ')} />
+  )
+}
+<link rel="canonical" href={canonical.href} />
+<link
+  rel="alternate"
+  type="application/rss+xml"
+  title={siteConfig.title}
+  href={rssURL.href}
+/>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="icon" type="image/x-icon" href="/favicon.ico" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<link rel="manifest" href="/site.webmanifest" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<meta
+  name="theme-color"
+  media="(prefers-color-scheme: light)"
+  content="#ffffff"
+/>
+<meta
+  name="theme-color"
+  media="(prefers-color-scheme: dark)"
+  content="#171717"
+/>
+
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:type" content={ogType} />
+<meta property="og:url" content={canonical.href} />
+<meta property="og:image" content={imageURL} />
+<meta property="og:site_name" content={SITE.name} />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={imageURL} />
+
+<JsonLd schema={graph} />
+
+{
+  gtmId && (
+    <>
+      {/* Consent Mode v2 default-deny bootstrap — MUST run before the GTM loader. */}
+      <script is:inline set:html={consentBootstrap} />
+      <script is:inline set:html={gtmScript} />
+    </>
+  )
+}

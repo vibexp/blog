@@ -1,0 +1,49 @@
+---
+import { type Post, getPostHref } from '../../lib/posts'
+
+interface Props {
+  prev?: Post | null
+  next?: Post | null
+}
+
+const { prev, next } = Astro.props
+---
+
+{
+  (prev || next) && (
+    <nav class="mt-16 border-t border-border pt-8" aria-label="More posts">
+      <ul class="grid gap-4 sm:grid-cols-2">
+        {prev && (
+          <li class="sm:col-start-1">
+            <a
+              href={getPostHref(prev)}
+              class="block h-full rounded-xl border border-border bg-card p-5 text-card-foreground shadow-sm transition-colors hover:bg-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <span class="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                ← Newer post
+              </span>
+              <span class="mt-1 block font-semibold leading-tight">
+                {prev.data.title}
+              </span>
+            </a>
+          </li>
+        )}
+        {next && (
+          <li class="sm:col-start-2">
+            <a
+              href={getPostHref(next)}
+              class="block h-full rounded-xl border border-border bg-card p-5 text-card-foreground shadow-sm transition-colors hover:bg-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-right"
+            >
+              <span class="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                Older post →
+              </span>
+              <span class="mt-1 block font-semibold leading-tight">
+                {next.data.title}
+              </span>
+            </a>
+          </li>
+        )}
+      </ul>
+    </nav>
+  )
+}

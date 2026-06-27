@@ -1,0 +1,166 @@
+---
+import { GithubIcon, TwitterIcon } from 'lucide-react'
+
+import { Separator } from '@/components/ui/separator'
+
+import Container from './Container.astro'
+
+const githubURL = 'https://github.com/vibexp/blog'
+const xURL = 'https://x.com/vibexp_io'
+
+const productLinks = [
+  { label: 'Blog', href: '/', external: false },
+  { label: 'Docs', href: 'https://docs.vibexp.io', external: true },
+  { label: 'Website', href: 'https://vibexp.io', external: true },
+]
+
+const legalLinks = [
+  { label: 'Privacy Policy', href: 'https://vibexp.io/privacy-policy' },
+  {
+    label: 'Terms & Conditions',
+    href: 'https://vibexp.io/terms-and-conditions',
+  },
+]
+---
+
+<footer
+  data-testid="site-footer"
+  class="border-t bg-background text-muted-foreground"
+>
+  <Container>
+    <div class="grid gap-8 py-12 md:grid-cols-4">
+      <div class="md:col-span-2">
+        <a
+          href="/"
+          class="mb-4 flex w-fit items-center gap-2 transition-opacity hover:opacity-80"
+        >
+          <img src="/logo.svg" alt="" class="h-8 w-8" />
+          <span class="text-xl font-bold text-foreground">VibeXP</span>
+        </a>
+        <p class="mb-6 max-w-md leading-relaxed">
+          Your personal AI command center. Centralize your prompts, agents, and
+          workflows to unlock your true creative and productive potential.
+        </p>
+        <div class="flex gap-4">
+          <a
+            href={githubURL}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="transition-colors hover:text-foreground"
+            aria-label="GitHub"
+          >
+            <GithubIcon className="h-5 w-5" aria-hidden="true" />
+          </a>
+          <a
+            href={xURL}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="transition-colors hover:text-foreground"
+            aria-label="X (Twitter)"
+          >
+            <TwitterIcon className="h-5 w-5" aria-hidden="true" />
+          </a>
+        </div>
+      </div>
+
+      <div>
+        <h2 class="mb-4 text-lg font-semibold text-foreground">Product</h2>
+        <ul class="space-y-2">
+          {
+            productLinks.map(link => (
+              <li>
+                <a
+                  href={link.href}
+                  target={link.external ? '_blank' : undefined}
+                  rel={link.external ? 'noopener noreferrer' : undefined}
+                  class="transition-colors hover:text-foreground"
+                >
+                  {link.label}
+                  {link.external && <span aria-hidden="true"> ↗</span>}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <div>
+        <h2 class="mb-4 text-lg font-semibold text-foreground">Legal</h2>
+        <ul class="space-y-2">
+          {
+            legalLinks.map(link => (
+              <li>
+                <a
+                  href={link.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="transition-colors hover:text-foreground"
+                >
+                  {link.label}
+                </a>
+              </li>
+            ))
+          }
+          <li>
+            <a
+              href={githubURL}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="transition-colors hover:text-foreground"
+            >
+              GitHub
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <Separator />
+
+    <div
+      class="flex flex-col items-center justify-between gap-4 py-8 md:flex-row"
+    >
+      <p class="text-sm">
+        © 2026 VibeXP. A service from{' '}
+        <a
+          href="https://shaharialab.com?utm_source=blog.vibexp.io&utm_medium=footer&utm_campaign=brand_link"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="underline transition-colors hover:text-foreground"
+        >
+          Shaharia Lab OÜ
+        </a>
+        . All rights reserved.
+      </p>
+      <div class="flex flex-wrap items-center gap-6">
+        {
+          legalLinks.map(link => (
+            <a
+              href={link.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="text-sm transition-colors hover:text-foreground"
+            >
+              {link.label}
+            </a>
+          ))
+        }
+        <button
+          type="button"
+          id="cookie-settings-trigger"
+          class="cursor-pointer bg-transparent text-sm underline transition-colors hover:text-foreground"
+        >
+          Cookie settings
+        </button>
+      </div>
+    </div>
+  </Container>
+</footer>
+
+<script>
+  import { openCookieSettings } from '@/lib/cookie-consent'
+
+  document
+    .getElementById('cookie-settings-trigger')
+    ?.addEventListener('click', openCookieSettings)
+</script>

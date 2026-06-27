@@ -1,0 +1,23 @@
+---
+// Serializes one or more schema.org nodes into a single
+// `<script type="application/ld+json">`. Multiple nodes are combined under a
+// single `@graph`. The serialized JSON is escaped for safe inlining: `<`, `>`,
+// `&` and the line/paragraph separators U+2028/U+2029 are turned into their
+// `\uXXXX` forms so the payload can never break out of the script element or
+// derail an HTML/JS parser.
+import { escapeJsonLd } from '@/lib/seo'
+
+interface Props {
+  schema: Record<string, unknown> | Record<string, unknown>[]
+}
+
+const { schema } = Astro.props
+
+const document = Array.isArray(schema)
+  ? { '@context': 'https://schema.org', '@graph': schema }
+  : { '@context': 'https://schema.org', ...schema }
+
+const json = escapeJsonLd(document)
+---
+
+<script type="application/ld+json" is:inline set:html={json} />

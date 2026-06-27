@@ -1,0 +1,526 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+@import 'tailwindcss';
+@import '@vibexp/design-system/tokens.css';
+@import '@vibexp/design-system/typography.css';
+@plugin '@tailwindcss/typography';
+
+@custom-variant dark (&:is(.dark *));
+
+/* Design tokens — the `:root` + `.dark` OKLCH light/dark values — are the single
+ * source of truth in @vibexp/design-system/tokens.css, imported above.
+ * (The package's token values match the blog's previous local ones; the only
+ * change is an intentional WCAG-2.2 focus-ring darkening on --ring.)
+ *
+ * The `@theme inline` block below maps those tokens to Tailwind v4 utilities and
+ * must stay in THIS entry CSS file — Tailwind v4 only scans `@theme` blocks in
+ * the entry file. We keep the blog's own Inter + JetBrains Mono font stack here
+ * rather than the package's @theme (which targets a system/Inter/Poppins stack
+ * via fonts.css the blog deliberately does not import).
+ */
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Default every border to the design-system token. Tailwind v4 dropped the v3
+   default of gray-200 for the `border` utility, so a bare `border`/`border-b`
+   falls back to `currentColor` (near-black). Scoped to @layer base so explicit
+   border-* utilities still win. */
+@layer base {
+  *,
+  ::before,
+  ::after {
+    border-color: var(--border);
+  }
+}
+
+/*
+ * Brand-tune @tailwindcss/typography to the blog's OKLCH tokens so post bodies
+ * stay on-brand and legible in light and dark mode. The article wraps content
+ * in `prose dark:prose-invert`; these overrides retarget the plugin's
+ * `--tw-prose-*` custom properties at the design tokens. Dark mode reuses the
+ * same token names because `.dark` already remaps them, so a single block
+ * covers both schemes.
+ */
+.prose {
+  --tw-prose-body: var(--foreground);
+  --tw-prose-headings: var(--foreground);
+  --tw-prose-lead: var(--muted-foreground);
+  --tw-prose-links: var(--primary);
+  --tw-prose-bold: var(--foreground);
+  --tw-prose-counters: var(--muted-foreground);
+  --tw-prose-bullets: var(--border);
+  --tw-prose-hr: var(--border);
+  --tw-prose-quotes: var(--foreground);
+  --tw-prose-quote-borders: var(--border);
+  --tw-prose-captions: var(--muted-foreground);
+  --tw-prose-code: var(--foreground);
+  --tw-prose-pre-code: var(--card-foreground);
+  --tw-prose-pre-bg: var(--muted);
+  --tw-prose-th-borders: var(--border);
+  --tw-prose-td-borders: var(--border);
+  font-family: var(--font-sans);
+}
+
+/* Inline code: brand mono font, a subtle token-tinted chip, no plugin quotes. */
+.prose :not(pre) > code {
+  font-family: var(--font-mono);
+  background-color: var(--muted);
+  border-radius: var(--radius-sm);
+  padding: 0.125rem 0.375rem;
+  font-weight: 500;
+}
+.prose :not(pre) > code::before,
+.prose :not(pre) > code::after {
+  content: none;
+}
+
+/* Fenced code blocks use the brand mono font over the muted surface. */
+.prose pre {
+  font-family: var(--font-mono);
+  border: 1px solid var(--border);
+}
+
+/*
+ * Shiki dual-theme code blocks (rehype-pretty-code).
+ *
+ * rehype-pretty-code emits both palettes as CSS variables on every token
+ * (`--shiki-light*` and `--shiki-dark*`). These rules pick the light palette by
+ * default and swap to the dark palette under the site's `.dark` ancestor class,
+ * so theme switching is pure CSS — no highlighter JS runs on the client and no
+ * re-highlighting happens on toggle.
+ */
+.prose pre[data-theme],
+.prose pre[data-theme] code {
+  background-color: var(--shiki-light-bg);
+  color: var(--shiki-light);
+}
+.prose pre[data-theme] code span {
+  color: var(--shiki-light);
+}
+.dark .prose pre[data-theme],
+.dark .prose pre[data-theme] code {
+  background-color: var(--shiki-dark-bg);
+  color: var(--shiki-dark);
+}
+.dark .prose pre[data-theme] code span {
+  color: var(--shiki-dark);
+}
+
+/* Highlighted lines (```lang {1,3-4}) get a tinted band and an accent rule. */
+.prose pre [data-highlighted-line] {
+  background-color: color-mix(in oklch, var(--primary) 10%, transparent);
+  box-shadow: inset 2px 0 0 0 var(--primary);
+}
+
+/* Code title / filename label (```lang title="file.ts"). */
+figure[data-rehype-pretty-code-figure] {
+  margin-block: 1.5rem;
+}
+[data-rehype-pretty-code-title] {
+  border: 1px solid var(--border);
+  border-bottom: none;
+  border-top-left-radius: var(--radius);
+  border-top-right-radius: var(--radius);
+  background-color: var(--muted);
+  color: var(--muted-foreground);
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  padding: 0.5rem 1rem;
+}
+.prose [data-rehype-pretty-code-title] + pre {
+  margin-top: 0;
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+
+/* Copy-to-clipboard button injected per code block by the CodeCopyButton island. */
+.prose pre.has-copy-button {
+  position: relative;
+}
+.code-copy-slot {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+}
+.code-copy-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background-color: var(--card);
+  color: var(--muted-foreground);
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1;
+  padding: 0.3125rem 0.5rem;
+  cursor: pointer;
+  opacity: 0;
+  transition:
+    opacity 150ms ease,
+    color 150ms ease,
+    border-color 150ms ease;
+}
+.prose pre.has-copy-button:hover .code-copy-button,
+.code-copy-button:focus-visible {
+  opacity: 1;
+}
+.code-copy-button:hover {
+  color: var(--foreground);
+  border-color: var(--ring);
+}
+.code-copy-button[data-copied='true'] {
+  opacity: 1;
+  color: var(--primary);
+  border-color: var(--primary);
+}
+
+/*
+ * Mermaid diagrams (rehypeMermaid placeholder + MermaidRenderer island).
+ *
+ * The placeholder `.mermaid-block` ships a `<pre class="mermaid-fallback">` with
+ * the raw source as a no-JS fallback; the island replaces it with a rendered
+ * SVG. Diagram internals (text/strokes) follow mermaid's light/dark theme,
+ * re-rendered on toggle; the host surface uses brand tokens so it never clashes
+ * with the page background in either scheme.
+ */
+.mermaid-block {
+  margin-block: 1.5rem;
+}
+
+/* No-JS fallback: show the source the way a fenced code block would. */
+.mermaid-fallback {
+  font-family: var(--font-mono);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background-color: var(--muted);
+  color: var(--card-foreground);
+  padding: 1rem;
+  overflow-x: auto;
+}
+
+.mermaid-diagram {
+  position: relative;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background-color: var(--card);
+  padding: 1.5rem;
+}
+.mermaid-diagram__surface {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  cursor: zoom-in;
+  background: transparent;
+  border: none;
+  padding: 0;
+}
+.mermaid-diagram__surface:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 4px;
+  border-radius: var(--radius-sm);
+}
+.mermaid-diagram__surface svg {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Per-diagram toolbar, revealed on hover/focus like the code-copy button. */
+.mermaid-toolbar {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  display: flex;
+  gap: 0.25rem;
+  opacity: 0;
+  transition: opacity 150ms ease;
+}
+.mermaid-diagram:hover .mermaid-toolbar,
+.mermaid-toolbar:focus-within {
+  opacity: 1;
+}
+.mermaid-toolbar__button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background-color: var(--card);
+  color: var(--muted-foreground);
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1;
+  padding: 0.3125rem 0.5rem;
+  cursor: pointer;
+  transition:
+    color 150ms ease,
+    border-color 150ms ease;
+}
+.mermaid-toolbar__button:hover {
+  color: var(--foreground);
+  border-color: var(--ring);
+}
+.mermaid-toolbar__button:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* Graceful inline error for a malformed diagram — keeps the source visible. */
+.mermaid-error {
+  border: 1px solid var(--destructive);
+  border-left-width: 3px;
+  border-radius: var(--radius);
+  background-color: color-mix(in oklch, var(--destructive) 8%, var(--muted));
+  padding: 1rem 1.25rem;
+}
+.mermaid-error__title {
+  margin: 0;
+  font-weight: 600;
+  color: var(--destructive);
+}
+.mermaid-error__message {
+  margin: 0.25rem 0 0.75rem;
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+}
+.mermaid-error__source {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  background-color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.75rem;
+  margin: 0;
+  overflow-x: auto;
+}
+
+/* Full-screen zoom/pan modal (MermaidModal, portaled to <body>). */
+.mermaid-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.mermaid-modal__backdrop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: none;
+  cursor: zoom-out;
+  background-color: color-mix(in oklch, var(--background) 80%, transparent);
+  backdrop-filter: blur(2px);
+}
+.mermaid-modal__toolbar {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  z-index: 1;
+  display: flex;
+  gap: 0.25rem;
+}
+.mermaid-modal__toolbar button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background-color: var(--card);
+  color: var(--card-foreground);
+  cursor: pointer;
+  transition:
+    color 150ms ease,
+    border-color 150ms ease;
+}
+.mermaid-modal__toolbar button:hover {
+  border-color: var(--ring);
+}
+.mermaid-modal__toolbar button:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.mermaid-modal__surface {
+  position: relative;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: none;
+}
+.mermaid-modal__surface:active {
+  cursor: grabbing;
+}
+.mermaid-modal__content {
+  transform-origin: center center;
+}
+.mermaid-modal__content svg {
+  max-width: none;
+  height: auto;
+}
+
+/* Callout / admonition (MDX <Callout>). */
+.callout {
+  border: 1px solid var(--border);
+  border-left-width: 3px;
+  border-radius: var(--radius);
+  background-color: var(--muted);
+  padding: 1rem 1.25rem;
+  margin-block: 1.5rem;
+}
+.callout__title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  font-weight: 600;
+  color: var(--foreground);
+}
+.callout__icon {
+  flex-shrink: 0;
+  width: 1.125rem;
+  height: 1.125rem;
+}
+.callout__body {
+  margin-top: 0.5rem;
+  color: var(--muted-foreground);
+}
+.callout__body > :first-child {
+  margin-top: 0;
+}
+.callout__body > :last-child {
+  margin-bottom: 0;
+}
+.callout--note {
+  border-left-color: var(--ring);
+}
+.callout--note .callout__icon {
+  color: var(--muted-foreground);
+}
+.callout--tip {
+  border-left-color: var(--chart-2);
+  background-color: color-mix(in oklch, var(--chart-2) 8%, var(--muted));
+}
+.callout--tip .callout__icon {
+  color: var(--chart-2);
+}
+.callout--warning {
+  border-left-color: var(--chart-4);
+  background-color: color-mix(in oklch, var(--chart-4) 10%, var(--muted));
+}
+.callout--warning .callout__icon {
+  color: var(--chart-4);
+}
+.callout--danger {
+  border-left-color: var(--destructive);
+  background-color: color-mix(in oklch, var(--destructive) 8%, var(--muted));
+}
+.callout--danger .callout__icon {
+  color: var(--destructive);
+}
+
+/* Figure with caption (MDX <Figure>). */
+.figure {
+  margin-block: 1.5rem;
+}
+.figure__image {
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+}
+.figure__caption {
+  margin-top: 0.5rem;
+  text-align: center;
+  font-size: 0.875rem;
+  color: var(--muted-foreground);
+}
+
+/* Responsive table wrapper (rehypeWrapTables) — scrolls wide tables on mobile. */
+.table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  margin-block: 1.5rem;
+}
+.table-wrapper > table {
+  margin-block: 0;
+}
+
+/* Autolink heading anchors (rehype-autolink-headings, behavior: append). */
+.prose :is(h2, h3, h4) {
+  scroll-margin-top: 6rem;
+}
+.heading-anchor {
+  margin-left: 0.4rem;
+  color: var(--muted-foreground);
+  text-decoration: none;
+  opacity: 0;
+  transition: opacity 150ms ease;
+}
+.prose :is(h2, h3, h4):hover .heading-anchor,
+.heading-anchor:focus-visible {
+  opacity: 1;
+}
+
+/* External-link affordance (rehype-external-links). */
+.prose a.external-link::after {
+  content: '↗';
+  display: inline-block;
+  margin-left: 0.15em;
+  font-size: 0.85em;
+}

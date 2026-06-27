@@ -1,0 +1,83 @@
+---
+import Hero from '@/components/Hero.astro'
+import Pagination from '@/components/Pagination.astro'
+import PostCard from '@/components/PostCard.astro'
+import BaseLayout from '@/layouts/BaseLayout.astro'
+import { getSortedPosts, POSTS_PER_PAGE, type Post } from '@/lib/posts'
+import type { GetStaticPaths, Page } from 'astro'
+
+interface Props {
+  page: Page<Post | null>
+}
+
+export const getStaticPaths: GetStaticPaths = async ({ paginate }) => {
+  const posts = await getSortedPosts()
+  return paginate(posts.length > 0 ? posts : [null], {
+    pageSize: POSTS_PER_PAGE,
+  })
+}
+
+const { page } = Astro.props as Props
+const posts = page.data.filter(
+  (post: Post | null): post is Post => post !== null
+)
+const isFirstPage = page.currentPage === 1
+const title = isFirstPage
+  ? 'VibeXP Blog'
+  : `VibeXP Blog - Page ${page.currentPage}`
+---
+
+<BaseLayout
+  title={title}
+  description="Product updates, engineering notes, and prompt-engineering insights from the VibeXP team."
+>
+  {isFirstPage && <Hero />}
+  <section
+    class="mx-auto w-full max-w-screen-xl px-4 py-12 md:px-6 md:py-16 lg:px-8"
+  >
+    <div
+      class="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between"
+    >
+      <div>
+        <p class="font-mono text-sm font-medium text-muted-foreground">
+          Latest posts
+        </p>
+        <h2 class="type-section mt-2">Read the latest from VibeXP</h2>
+      </div>
+      {
+        page.lastPage > 1 && (
+          <p class="type-caption">
+            Page {page.currentPage} of {page.lastPage}
+          </p>
+        )
+      }
+    </div>
+
+    {
+      posts.length > 0 ? (
+        <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {posts.map(post => (
+            <PostCard post={post} />
+          ))}
+        </div>
+      ) : (
+        <div class="rounded-lg border bg-card px-6 py-12 text-center text-card-foreground">
+          <h2 class="type-heading">No published posts yet</h2>
+          <p class="type-body mx-auto mt-3 max-w-xl text-muted-foreground">
+            New VibeXP product and engineering notes will appear here as soon as
+            they are published.
+          </p>
+        </div>
+      )
+    }
+
+    <div class="mt-10">
+      <Pagination
+        prevUrl={page.url.prev}
+        nextUrl={page.url.next}
+        currentPage={page.currentPage}
+        lastPage={page.lastPage}
+      />
+    </div>
+  </section>
+</BaseLayout>

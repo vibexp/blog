@@ -1,0 +1,55 @@
+---
+import { ThemeToggle } from '@/components/ThemeToggle'
+
+import Container from './Container.astro'
+import { MobileMenu } from './MobileMenu'
+
+const navItems = [
+  { label: 'Blog', href: '/', external: false },
+  { label: 'Docs', href: 'https://docs.vibexp.io', external: true },
+  { label: 'Website', href: 'https://vibexp.io', external: true },
+]
+---
+
+<header
+  data-testid="site-header"
+  class="sticky top-0 z-50 w-full border-b bg-background"
+>
+  <Container>
+    <div class="flex h-16 items-center justify-between">
+      <a
+        href="/"
+        data-testid="logo-link"
+        class="flex items-center gap-2 transition-opacity hover:opacity-80"
+      >
+        <img src="/logo.svg" alt="" class="h-8 w-8" />
+        <span class="text-xl font-bold text-foreground">VibeXP</span>
+      </a>
+
+      <nav
+        data-testid="header-nav"
+        class="hidden items-center gap-1 md:flex"
+        aria-label="Primary navigation"
+      >
+        {
+          navItems.map(item => (
+            <a
+              href={item.href}
+              target={item.external ? '_blank' : undefined}
+              rel={item.external ? 'noopener noreferrer' : undefined}
+              class="inline-flex h-10 items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-medium whitespace-nowrap transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
+            >
+              {item.label}
+              {item.external && <span aria-hidden="true">↗</span>}
+            </a>
+          ))
+        }
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <ThemeToggle client:load />
+        <MobileMenu client:load />
+      </div>
+    </div>
+  </Container>
+</header>

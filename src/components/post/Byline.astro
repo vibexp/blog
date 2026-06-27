@@ -1,0 +1,33 @@
+---
+import { formatPostDate } from '../../lib/posts'
+
+interface Props {
+  date: Date
+  lastmod?: Date
+}
+
+const { date, lastmod } = Astro.props
+const showUpdated =
+  lastmod !== undefined && lastmod.valueOf() !== date.valueOf()
+---
+
+<div
+  class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground"
+>
+  <span class="font-medium text-foreground">VibeXP Team</span>
+  <span aria-hidden="true">·</span>
+  <time datetime={date.toISOString()}>{formatPostDate(date)}</time>
+  {
+    showUpdated && lastmod && (
+      <>
+        <span aria-hidden="true">·</span>
+        <span>
+          Updated{' '}
+          <time datetime={lastmod.toISOString()}>
+            {formatPostDate(lastmod)}
+          </time>
+        </span>
+      </>
+    )
+  }
+</div>

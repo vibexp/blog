@@ -1,0 +1,25 @@
+---
+interface Props {
+  src: string
+  alt: string
+  caption?: string
+  // Intrinsic dimensions let the browser reserve layout space before load.
+  width?: number
+  height?: number
+}
+
+const { src, alt, caption, width, height } = Astro.props
+---
+
+<figure class="figure">
+  <img
+    src={src}
+    alt={alt}
+    width={width}
+    height={height}
+    loading="lazy"
+    decoding="async"
+    class="figure__image"
+  />
+  {caption && <figcaption class="figure__caption">{caption}</figcaption>}
+</figure>

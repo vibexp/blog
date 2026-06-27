@@ -1,0 +1,152 @@
+---
+import { render } from 'astro:content'
+import type { GetStaticPaths } from 'astro'
+import BaseLayout from '../../layouts/BaseLayout.astro'
+import Container from '../../components/layout/Container.astro'
+import Section from '../../components/layout/Section.astro'
+import Byline from '../../components/post/Byline.astro'
+import TagList from '../../components/post/TagList.astro'
+import PrevNext from '../../components/post/PrevNext.astro'
+import { CodeCopyButton } from '../../components/post/CodeCopyButton'
+import { MermaidRenderer } from '../../components/post/MermaidRenderer'
+import { ReadingProgress } from '../../components/post/ReadingProgress'
+import { TableOfContents } from '../../components/post/TableOfContents'
+import { mdxComponents } from '../../components/mdx'
+import {
+  type Post,
+  getSortedPosts,
+  resolveSlug,
+  getAdjacentPosts,
+  getPostHref,
+  getTagHref,
+} from '../../lib/posts'
+import {
+  type SchemaObject,
+  buildBlogPosting,
+  buildBreadcrumbList,
+  buildFaqPage,
+  buildHowTo,
+  parseHowToInput,
+  resolveOgImage,
+  toAbsoluteUrl,
+} from '../../lib/seo'
+
+export const getStaticPaths = (async () => {
+  const posts = await getSortedPosts()
+  return posts.map((entry, index) => {
+    const { prev, next } = getAdjacentPosts(posts, index)
+    return {
+      params: { slug: resolveSlug(entry) },
+      props: { entry, prev, next },
+    }
+  })
+}) satisfies GetStaticPaths
+
+interface Props {
+  entry: Post
+  prev: Post | null
+  next: Post | null
+}
+
+const { entry, prev, next } = Astro.props
+const { Content, headings } = await render(entry)
+const { title, description, date, lastmod, tags, cover, keywords, faq, howTo } =
+  entry.data
+const showCover = cover && !cover.hiddenInSingle
+
+const site = Astro.site ?? new URL(Astro.url.origin)
+const canonical = toAbsoluteUrl(getPostHref(entry), site)
+const ogImage = resolveOgImage(site, cover?.image)
+
+// Home → primary tag → post. The tag rung is added only when the post is
+// tagged, so untagged posts still emit a valid two-level trail.
+const breadcrumbItems = [{ name: 'Home', url: toAbsoluteUrl('/', site) }]
+if (tags.length > 0) {
+  breadcrumbItems.push({
+    name: tags[0],
+    url: toAbsoluteUrl(getTagHref(tags[0]), site),
+  })
+}
+breadcrumbItems.push({ name: title, url: canonical })
+
+const jsonLd: SchemaObject[] = [
+  buildBlogPosting(
+    {
+      url: canonical,
+      title,
+      description,
+      datePublished: date,
+      dateModified: lastmod,
+      image: ogImage,
+      keywords: keywords ?? (tags.length > 0 ? tags : undefined),
+      publisherType: entry.data.schema?.publisherType,
+    },
+    site
+  ),
+  buildBreadcrumbList(breadcrumbItems),
+]
+const faqPage = buildFaqPage(faq)
+if (faqPage) jsonLd.push(faqPage)
+const howToNode = buildHowTo(parseHowToInput(howTo))
+if (howToNode) jsonLd.push(howToNode)
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonicalURL={canonical}
+  image={cover?.image}
+  ogType="article"
+  keywords={keywords}
+  jsonLd={jsonLd}
+>
+  <ReadingProgress client:idle />
+  <Section>
+    <Container>
+      <div class="grid gap-10 lg:grid-cols-[minmax(0,1fr)_16rem]">
+        <article class="min-w-0 lg:col-start-1 lg:row-start-1">
+          {
+            showCover && cover && (
+              <img
+                src={cover.image}
+                alt={cover.alt}
+                loading="lazy"
+                decoding="async"
+                width="1200"
+                height="675"
+                class="mb-8 aspect-[16/9] w-full rounded-xl object-cover"
+              />
+            )
+          }
+          <header class="mb-8">
+            <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">
+              {title}
+            </h1>
+            <div class="mt-4">
+              <Byline date={date} lastmod={lastmod} />
+            </div>
+            <div class="mt-4">
+              <TagList tags={tags} />
+            </div>
+            {
+              cover?.caption && (
+                <p class="mt-2 text-xs text-muted-foreground">
+                  {cover.caption}
+                </p>
+              )
+            }
+          </header>
+          <div class="prose max-w-none dark:prose-invert">
+            <Content components={mdxComponents} />
+          </div>
+          <CodeCopyButton client:idle />
+          <MermaidRenderer client:idle />
+          <PrevNext prev={prev} next={next} />
+        </article>
+        <div class="lg:col-start-2 lg:row-start-1">
+          <TableOfContents client:visible headings={headings} />
+        </div>
+      </div>
+    </Container>
+  </Section>
+</BaseLayout>

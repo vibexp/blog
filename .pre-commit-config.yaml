@@ -1,0 +1,77 @@
+repos:
+  # ------------------------------------------------------------------
+  # Blog hooks (Astro / TypeScript)
+  # ------------------------------------------------------------------
+  - repo: local
+    hooks:
+      - id: blog-format-check
+        name: blog format check (prettier)
+        entry: bash -c 'npm run format:check'
+        language: system
+        files: ^src/.*\.(ts|tsx|astro|css|md|mdx)$
+        pass_filenames: false
+
+      - id: blog-lint
+        name: blog lint (eslint)
+        entry: bash -c 'npm run lint'
+        language: system
+        files: \.(ts|tsx|astro|mjs|js)$
+        pass_filenames: false
+
+      - id: blog-typecheck
+        name: blog type-check (astro check)
+        entry: bash -c 'npm run typecheck'
+        language: system
+        files: \.(ts|tsx|astro)$
+        pass_filenames: false
+
+      - id: blog-test
+        name: blog test (vitest)
+        entry: bash -c 'npm run test'
+        language: system
+        files: \.(ts|tsx|astro)$
+        pass_filenames: false
+
+  # ------------------------------------------------------------------
+  # Security: secret detection
+  # ------------------------------------------------------------------
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.18.2
+    hooks:
+      - id: gitleaks
+
+  # ------------------------------------------------------------------
+  # General & policy hooks
+  # ------------------------------------------------------------------
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-added-large-files
+        # 1MB: the npm lockfile (~530KB) exceeds the 500KB default.
+        args: ['--maxkb=1024']
+      - id: check-merge-conflict
+      - id: no-commit-to-branch
+        args: ['--branch', 'main']
+      - id: check-case-conflict
+      - id: check-json
+        # Exclude tsconfig — TypeScript conventionally allows JSONC
+        # (JSON with comments) in tsconfig*.json.
+        exclude: (^|/)tsconfig(\..+)?\.json$
+
+  # ------------------------------------------------------------------
+  # Policy: block eslint-disable comments (source only)
+  # ------------------------------------------------------------------
+  - repo: local
+    hooks:
+      - id: no-eslint-disable
+        name: Block eslint-disable comments
+        # Matches 'eslint-disable', 'eslint-disable-line', 'eslint-disable-next-line'
+        entry: 'eslint-disable'
+        language: pygrep
+        types: [text]
+        files: ^src/
+        # Exclude: test files may need targeted suppressions.
+        exclude: \.test\.(ts|tsx)$

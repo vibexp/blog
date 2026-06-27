@@ -1,0 +1,34 @@
+---
+import { buttonVariants } from '@/components/ui/button'
+import BaseLayout from '@/layouts/BaseLayout.astro'
+
+// Astro emits this page as `dist/404.html`; Cloudflare Pages serves it with an
+// HTTP 404 status for every unknown URL instead of falling back to the
+// homepage with a 200 (soft-404).
+---
+
+<BaseLayout
+  title="Page not found - VibeXP Blog"
+  description="The page you were looking for doesn't exist or may have moved."
+>
+  <section class="border-b bg-muted/35">
+    <div
+      class="mx-auto w-full max-w-screen-xl px-4 py-16 md:px-6 md:py-24 lg:px-8"
+    >
+      <div class="max-w-3xl">
+        <p class="font-mono text-sm font-medium text-muted-foreground">404</p>
+        <h1 class="type-title mt-4">Page not found</h1>
+        <p class="type-lead mt-5">
+          The page you were looking for doesn't exist or may have moved. Head
+          back to the blog home or browse posts by topic.
+        </p>
+        <div class="mt-8 flex flex-wrap gap-3">
+          <a href="/" class={buttonVariants({})}>Blog home</a>
+          <a href="/tags" class={buttonVariants({ variant: 'outline' })}>
+            Browse topics
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

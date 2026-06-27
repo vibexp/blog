@@ -1,0 +1,99 @@
+---
+/**
+ * GDPR cookie-consent banner for the blog. Rendered once site-wide from
+ * BaseLayout. Brand-styled with Tailwind design tokens, fixed to the bottom,
+ * with Accept / Decline controls and a link to the privacy policy.
+ *
+ * Pure Astro (no React island): the inline module script below imports the
+ * framework-agnostic helpers in `lib/cookie-consent.ts` and wires the buttons,
+ * decides initial visibility, and listens for the footer's "Cookie settings"
+ * event to re-open the banner.
+ */
+const PRIVACY_POLICY_URL =
+  'https://vibexp.io/privacy-policy?utm_source=blog&utm_medium=cookie_banner&utm_campaign=blog'
+---
+
+<div
+  id="cookie-consent-banner"
+  class="fixed inset-x-0 bottom-0 z-[100] p-4"
+  role="dialog"
+  aria-modal="false"
+  aria-labelledby="cookie-consent-title"
+  aria-describedby="cookie-consent-description"
+  hidden
+>
+  <div
+    class="mx-auto flex max-w-4xl flex-col items-start justify-between gap-4 rounded-md border bg-card px-5 py-4 text-card-foreground shadow-lg sm:flex-row sm:items-center"
+  >
+    <div class="flex-1">
+      <p
+        id="cookie-consent-title"
+        class="mb-1 text-base font-semibold text-foreground"
+      >
+        We use cookies
+      </p>
+      <p
+        id="cookie-consent-description"
+        class="text-sm leading-relaxed text-muted-foreground"
+      >
+        We use cookies to analyze site usage and improve the blog. See our{' '}
+        <a
+          href={PRIVACY_POLICY_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="text-foreground underline transition-colors hover:text-primary"
+        >
+          Privacy Policy
+        </a>.
+      </p>
+    </div>
+    <div
+      class="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center"
+    >
+      <button
+        type="button"
+        id="cookie-decline"
+        class="inline-flex h-9 items-center justify-center rounded-md border border-input bg-background px-4 text-sm font-medium ring-offset-background transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+      >
+        Decline
+      </button>
+      <button
+        type="button"
+        id="cookie-accept"
+        class="inline-flex h-9 items-center justify-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground ring-offset-background transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+      >
+        Accept
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+  import {
+    COOKIE_SETTINGS_EVENT,
+    denyCookieConsent,
+    grantCookieConsent,
+    hasCookieConsentDecision,
+  } from '../lib/cookie-consent.ts'
+
+  const banner = document.getElementById('cookie-consent-banner')
+  const acceptBtn = document.getElementById('cookie-accept')
+  const declineBtn = document.getElementById('cookie-decline')
+
+  if (banner && acceptBtn && declineBtn) {
+    const show = () => banner.removeAttribute('hidden')
+    const hide = () => banner.setAttribute('hidden', '')
+
+    if (!hasCookieConsentDecision()) show()
+
+    acceptBtn.addEventListener('click', () => {
+      grantCookieConsent()
+      hide()
+    })
+    declineBtn.addEventListener('click', () => {
+      denyCookieConsent()
+      hide()
+    })
+    window.addEventListener(COOKIE_SETTINGS_EVENT, show)
+  }
+</script>
