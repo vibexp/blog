@@ -13,6 +13,7 @@ interface Props {
   description?: string
   canonicalURL?: string | URL
   image?: string | URL
+  imageAlt?: string
   ogType?: 'website' | 'article'
   keywords?: string[]
   jsonLd?: SchemaObject[]
@@ -23,6 +24,7 @@ const {
   description = 'Product updates, engineering notes, and prompt-engineering insights from the VibeXP team.',
   canonicalURL,
   image,
+  imageAlt,
   ogType,
   keywords,
   jsonLd,
@@ -38,6 +40,7 @@ const {
       description={description}
       canonicalURL={canonicalURL}
       image={image}
+      imageAlt={imageAlt}
       ogType={ogType}
       keywords={keywords}
       jsonLd={jsonLd}
