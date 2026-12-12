@@ -1,4 +1,4 @@
-# CLAUDE.md
+# AGENTS.md
 
 Guidance for working in this repository.
 
@@ -12,16 +12,32 @@ v4 (Vite plugin) on top of the open-source `@vibexp/design-system` token set.
 ## Commands
 
 ```bash
+npm ci             # install dependencies (no auth needed — all deps are public)
 npm run dev        # local dev server
 npm run build      # static build -> dist/
 npm run typecheck  # astro check (run after touching types/content schema)
 npm run lint       # eslint
 npm run test       # vitest (lib helpers are unit-tested)
 npm run format     # prettier --write
+npm run format:check # prettier --check
 ```
 
 CI (`.github/workflows/ci.yml`) runs build + lint + typecheck + test. Match it
-locally before pushing. `npm ci` needs no auth — all deps are public.
+locally before pushing.
+
+## Git hooks
+
+Install hooks once after cloning:
+
+```bash
+pre-commit install --install-hooks
+```
+
+`.pre-commit-config.yaml` runs Prettier format check, ESLint, `astro check`,
+Vitest, Gitleaks secret scanning, `no-eslint-disable` guard on `src/`, and
+general repository hygiene checks (whitespace, EOF, YAML/JSON, large files,
+merge/case conflict, and direct-commit guard on `main`). Keep it in sync with
+`.github/workflows/ci.yml`.
 
 ## Architecture
 
